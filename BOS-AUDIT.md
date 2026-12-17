@@ -83,3 +83,9 @@ menu and settings bloat; Strip tracking parameters; Turn off Brave News.
   tests + CLI apply on 1.101.63 (see upstream Constants notes); runtime was
   only partially checked upstream (emulator, x86_64).
 - Unsigned by the upstream key; Morphe Manager may show a different signer.
+
+Privacy defaults pass (2026-12-17, v3.4.2): Disable ads and Disable telemetry now
+default ON (were opt-in); other 14 patches stay opt-in. Brave Origin, Userscripts
+and DNS filter verified still removed (only Fingerprints.kt remains under
+brave/userscripts/ for page-load/menu anchors; no bravemonkey extension, no
+DnsOverHttps policy code).

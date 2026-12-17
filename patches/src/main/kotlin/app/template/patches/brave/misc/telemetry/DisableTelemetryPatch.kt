@@ -28,7 +28,7 @@ private const val HELPER_METHOD_NAME = "morpheDisableTelemetry"
 val disableTelemetryPatch = bytecodePatch(
     name = "Disable telemetry",
     description = "Disables usage analytics and crash reports.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
 
