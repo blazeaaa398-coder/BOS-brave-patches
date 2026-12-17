@@ -1,0 +1,85 @@
+# BOS audit — Brave patches (2026-12-17)
+
+Upstream: heval99/Heval-Morphe-Patches, stable **v3.4.0**, main `c99ab2b730e3034239278861e45faa97fb39b99a`.
+Newer source checked: `dev` prerelease v3.5.0-dev.6 (2026-12-17) — same Brave
+1.101.63 target, adds one opt-in "Fullscreen mode" patch and reworks the toolbar
+hook; not taken (prerelease, no newer Brave version). Brave Nightly: upstream has
+no Nightly/Beta target at all (stable `com.brave.browser` only), so nothing to
+take cleanly for Nightly from this source.
+
+Upstream bundle: 452 patches, ~116 apps. Brave: 19 patches, all for Brave
+**1.101.63** (APKM). This fork is trimmed to Brave only: 16 patches, all
+`default = false` (opt-in), all on the experimental target.
+
+## Cut
+
+1. **Brave Origin** (`brave/BraveOriginPatch.kt`, was `default = true`) — fakes a
+   subscription: forces subscription-active / valid-token / credential-summary
+   checks true. Its bundled **Resource Defaults** resource patch sets
+   `defaultValue="true"` on all nine Origin switches, including
+   `privacy_preserving_analytics_switch`, `statistics_reporting_switch` and
+   `web_discovery_project_switch` — i.e. analytics, usage ping and web discovery
+   ON by default, wired to the native prefs `brave.p3a.enabled`,
+   `brave.stats.reporting_enabled`, `brave.web_discovery_enabled`. Cut whole file.
+2. **Userscripts** (`brave/userscripts/UserscriptsPatch.kt` + whole
+   `extensions/bravemonkey/`) — a full userscript manager: downloads scripts over
+   HTTPS (`MonkeyStore`, HttpURLConnection, incl. update/download URLs and
+   GreasyFork-style site support), stores them, and injects/executes arbitrary
+   JavaScript in visited pages via `javascript:` tab loads; adds an exported
+   install activity answering `bravemonkey-install://` links. Cut patch +
+   extension. Kept `brave/userscripts/Fingerprints.kt` (plain fingerprints only,
+   no patch) because "Force copy and paste" / "Force picture-in-picture" and
+   "Strip menu and settings bloat" reuse its page-load / menu-builder anchors.
+3. **DNS filter** (`brave/misc/dns/`) — injects Chromium enterprise policies
+   `DnsOverHttpsMode` + `DnsOverHttpsTemplates` into every policy bundle,
+   forcing all DNS through a patch-time resolver (default CleanBrowsing Family,
+   strict mode = no fallback) and locking the Secure DNS setting ("managed by
+   an organisation"). Bos already runs NextDNS; a forced third-party resolver is
+   unwanted. Cut. (Shared `shared/misc/dns` helper not kept either.)
+4. **All non-Brave apps** — every other app folder under `patches/.../patches/`,
+   every other extension (incl. `gmscore`, `signature`, `hevalcontrols`,
+   `webviewads`), shared helpers Brave does not use (incl. GmsCore support and
+   signature-spoofing code under `shared/misc/`), upstream workflows, smoke
+   tests, docs/assets. `shared/Constants.kt` reduced to the two Brave
+   compatibility entries (values verbatim from upstream).
+
+## Kept patches (16, all opt-in)
+
+AMOLED black theme; Block motion sensors; Bookmark speed dial; Disable ads;
+Disable telemetry; Force copy and paste; Force max refresh rate; Force
+picture-in-picture; Hide promotional prompts; Keep toolbar visible; Preserve
+last active tab; Stop background sync wakeups; Stop promo notifications; Strip
+menu and settings bloat; Strip tracking parameters; Turn off Brave News.
+
+## Audit of what remains
+
+- **Network:** no network code in the kept patches or in `extensions/brave`
+  (no HttpURLConnection/OkHttp/Socket/URL loading; only `java.net.URI` parsing
+  in UrlStripper). No update checker, no analytics endpoint, no remote config.
+- **Analytics defaults:** nothing turns analytics on. "Disable telemetry" does
+  the opposite: forces `brave.p3a.enabled` and `brave.stats.reporting_enabled`
+  off on every start, pins crash-upload consent false, and nulls the install
+  referrer promo code. All kept patches are default-off in Morphe Manager.
+- **Script execution:** only the two built-in, fixed page scripts (Force copy
+  and paste / Force picture-in-picture, `extensions/brave/PageScripts.java`) —
+  constant strings, no download, no user script, read/send nothing; they run
+  in the page main world on http(s) pages (incl. private tabs) only when the
+  user enables those patches. No arbitrary/userscript execution remains.
+- **DNS:** no DNS/DoH change remains; Brave Secure DNS stays user-controlled.
+- **Spoofing:** no signature spoofing, no GmsCore, no device/identity spoofing,
+  no subscription/premium fake remains. Block motion sensors reports no sensor
+  to websites (privacy, opt-in).
+- **Native payloads:** none — no .so/.jar/.aar/.dex in kept tree (only the
+  Gradle wrapper jar); no `loadLibrary`/`System.load`, no DexClassLoader, no
+  `addJavascriptInterface`. Extension is pure Java (`extensions/brave.mpe`).
+- **Reflection:** extension uses reflection/Class.forName only to call Brave's
+  own renamed Tab/bookmark methods (TabBridge/SpeedDial); no code loading.
+
+## Caveats
+
+- Brave 1.101.63 only, experimental target; fingerprints are string/shape
+  based and may break on the next Brave release.
+- Built via GitHub Actions; not device-tested by BOS. Upstream claims smoke
+  tests + CLI apply on 1.101.63 (see upstream Constants notes); runtime was
+  only partially checked upstream (emulator, x86_64).
+- Unsigned by the upstream key; Morphe Manager may show a different signer.

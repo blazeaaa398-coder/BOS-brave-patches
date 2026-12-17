@@ -2,12 +2,12 @@ group = "app.template"
 
 patches {
     about {
-        name = "Heval's Morphe Patches"
-        description = "Patches for apps I like"
-        source = "https://github.com/heval99/Heval-Morphe-Patches"
-        author = "heval99"
-        contact = "https://github.com/heval99"
-        website = "https://morphe.software/add-source?github=heval99/Heval-Morphe-Patches"
+        name = "BOS Brave Patches"
+        description = "Brave Browser patches (BOS fork of Heval-Morphe-Patches, trimmed to Brave only)"
+        source = "https://github.com/blazeaaa398-coder/BOS-brave-patches"
+        author = "BOS (fork of heval99)"
+        contact = "https://github.com/blazeaaa398-coder"
+        website = "https://morphe.software/add-source?github=blazeaaa398-coder/BOS-brave-patches"
         license = "GPLv3"
     }
 }
