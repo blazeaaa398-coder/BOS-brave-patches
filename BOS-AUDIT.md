@@ -89,3 +89,6 @@ default ON (were opt-in); other 14 patches stay opt-in. Brave Origin, Userscript
 and DNS filter verified still removed (only Fingerprints.kt remains under
 brave/userscripts/ for page-load/menu anchors; no bravemonkey extension, no
 DnsOverHttps policy code).
+
+## 2026-12-18 tracker defaults
+- Strip tracking parameters is now default=true (was opt-in): tracking parameters are removed from copied/shared links by default. Local URL cleaning only, no network/trackers added. Disable telemetry already default=true.
