@@ -29,5 +29,5 @@ jobs:
           test -n "$MPP"
           gh release create "v$VERSION" "$MPP" patches-list.json \
             --title "BOS Brave Patches v$VERSION" \
-            --notes "BOS fork of heval99/Heval-Morphe-Patches v3.4.0, trimmed to Brave only (17 patches, Brave 1.101.63). Cut: Brave Origin (+analytics-on defaults), Userscripts, DNS filter, all non-Brave apps. See BOS-AUDIT.md. Not device-tested, unsigned by upstream key." \
+            --notes "BOS fork of heval99/Heval-Morphe-Patches v3.4.0, trimmed to Brave only (16 patches, Brave 1.101.63). Cut: Brave Origin (+analytics-on defaults), Userscripts, DNS filter, all non-Brave apps. See BOS-AUDIT.md. Not device-tested, unsigned by upstream key." \
             || gh release upload "v$VERSION" "$MPP" patches-list.json --clobber

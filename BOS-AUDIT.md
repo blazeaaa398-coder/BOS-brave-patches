@@ -102,3 +102,20 @@ DnsOverHttps policy code).
   No true backdrop refraction (toolbar is not a sampled window).
 - Disable telemetry, Disable ads and Strip tracking parameters remain
   default ON. Brave 1.101.63 only; not device-tested.
+
+## 2026-12-18 glass rollback (v3.4.5)
+- Bos device verdict: glass bottom bar design did not work (bar stayed
+  white / search bar looked wrong), asked to return Brave exactly as
+  before and check trackers/unneeded stuff is still removed.
+- Removed: "Glass bottom bar" patch, round pill address bar and
+  extension GlassToolbar.java. Back to the 16-patch v3.4.3 set.
+- Audit before release (code tree scan): no network code in kept
+  patches/extension (no HttpURLConnection/OkHttp/Socket/URL loading),
+  no analytics endpoint, update checker or remote config; no
+  DnsOverHttps policy, no Brave Origin / Userscripts, no signature
+  spoofing/GmsCore, no native payloads, loadLibrary, DexClassLoader or
+  addJavascriptInterface. Disable telemetry (brave.p3a.enabled and
+  brave.stats.reporting_enabled forced off, crash-upload consent
+  pinned false), Disable ads and Strip tracking parameters remain
+  default ON. No new domains, permissions or data collection.
+  Brave 1.101.63 stable only; not device-tested.
