@@ -92,3 +92,13 @@ DnsOverHttps policy code).
 
 ## 2026-12-18 tracker defaults
 - Strip tracking parameters is now default=true (was opt-in): tracking parameters are removed from copied/shared links by default. Local URL cleaning only, no network/trackers added. Disable telemetry already default=true.
+
+## 2026-12-18 glass bottom bar (v3.4.4)
+- New patch "Glass bottom bar", default ON: matte translucent bottom toolbar
+  (Telegram-bar style, in place, not floating) + round pill address/search
+  field like Chrome. Extension `GlassToolbar.java`: lifecycle callbacks +
+  view background drawables only. No network, clipboard, identifiers,
+  permissions or data collection; fail-open if Brave view ids change.
+  No true backdrop refraction (toolbar is not a sampled window).
+- Disable telemetry, Disable ads and Strip tracking parameters remain
+  default ON. Brave 1.101.63 only; not device-tested.

@@ -1,7 +1,7 @@
 {
   "created_at": "2026-12-17T19:10:38",
-  "description": "BOS Brave Patches: Brave Browser 1.101.63, 16 patches (Disable ads + Disable telemetry default on, 14 opt-in). Fork of heval99/Heval-Morphe-Patches v3.4.0 trimmed to Brave only; Brave Origin, Userscripts and DNS filter cut. See BOS-AUDIT.md.",
-  "download_url": "https://github.com/blazeaaa398-coder/BOS-brave-patches/releases/download/v3.4.2/patches-3.4.2.mpp",
+  "description": "BOS Brave Patches: Brave Browser 1.101.63, 17 patches (Disable ads, Disable telemetry, Strip tracking parameters and Glass bottom bar default on). Fork of heval99/Heval-Morphe-Patches trimmed to Brave only; Brave Origin, Userscripts and DNS filter cut. See BOS-AUDIT.md.",
+  "download_url": "https://github.com/blazeaaa398-coder/BOS-brave-patches/releases/download/v3.4.4/patches-3.4.4.mpp",
   "signature_download_url": "",
-  "version": "3.4.2"
+  "version": "3.4.4"
 }
