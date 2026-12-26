@@ -9,6 +9,17 @@ import app.morphe.patcher.patch.Compatibility
 // definitions carried long verification notes for Brave 1.101.63
 // (versionCode 430106304, GitHub release Bravearm64Universal.apk).
 // No Brave Nightly / Beta target: upstream covers stable com.brave.browser only.
+//
+// BOS v3.4.6 (2026-12-26): targets extended to Brave 1.101.66 / 1.101.67 /
+// 1.101.68 with no patch-code or fingerprint changes. Upstream verified
+// 1.101.66 (2026-12-18) and 1.101.67 (2026-12-19) with no code changes:
+// all Brave smoke tests pass, FingerprintProbe OK-unique (known double
+// PlainTextShareFingerprint match aside), CLI without -f applies every
+// Brave patch. For 1.101.68 (upstream dev, 2026-12-25/26) the dex files
+// differ from 1.101.67 only in checksums, version strings and the
+// versionCode constant, so the same fingerprints hold; upstream smoke/CLI
+// on 1.101.68 were not run when that note was written. 1.101.63 stays
+// listed for rollback. All targets remain experimental.
 object Constants {
     val COMPATIBILITY_BRAVE = Compatibility(
         name = "Brave Browser",
@@ -18,6 +29,9 @@ object Constants {
         signatures = setOf("9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac"),
         targets = listOf(
             AppTarget(version = "1.101.63"),
+            AppTarget(version = "1.101.66"),
+            AppTarget(version = "1.101.67"),
+            AppTarget(version = "1.101.68"),
         )
     )
 
@@ -30,10 +44,10 @@ object Constants {
         appIconColor = 0xFF4500,
         signatures = setOf("9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac"),
         targets = listOf(
-            AppTarget(
-                version = "1.101.63",
-                isExperimental = true,
-            ),
+            AppTarget(version = "1.101.63", isExperimental = true),
+            AppTarget(version = "1.101.66", isExperimental = true),
+            AppTarget(version = "1.101.67", isExperimental = true),
+            AppTarget(version = "1.101.68", isExperimental = true),
         )
     )
 }

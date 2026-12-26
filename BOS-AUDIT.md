@@ -119,3 +119,39 @@ DnsOverHttps policy code).
   pinned false), Disable ads and Strip tracking parameters remain
   default ON. No new domains, permissions or data collection.
   Brave 1.101.63 stable only; not device-tested.
+
+## 2026-12-26 Brave 1.101.67 / 1.101.68 targets (v3.4.6)
+
+- Diff-only audit, as ordered. Upstream heval99/Heval-Morphe-Patches:
+  stable v3.6.0 (2026-12-20, Brave 1.101.66), dev v4.0.0-dev.8
+  (2026-12-26, Brave 1.101.68). Brave target history upstream:
+  1.101.63 -> 1.101.66 (2026-12-18, commit 795a3ecd) -> 1.101.67
+  (2026-12-19) -> 1.101.68 (2026-12-25/26, commit de1c8d3c).
+- No patch-code or fingerprint change was needed or made. Upstream
+  notes (docs/app-notes/brave.md): 1.101.66 and 1.101.67 needed no code
+  changes, all Brave smoke tests pass, FingerprintProbe OK-unique
+  except the known double PlainTextShareFingerprint match, CLI without
+  -f applies every Brave patch. For 1.101.68 the dex files differ from
+  1.101.67 only in checksums, version strings and the versionCode
+  constant (same signer, versionCode 430106804), so the same
+  fingerprints hold; upstream smoke/CLI/runtime on 1.101.68 were not
+  run when that note was written. This fork was not device-tested and
+  no Brave APK was patched locally for this release.
+- Targets now: 1.101.68 and 1.101.67, plus 1.101.66 and 1.101.63 kept
+  for rollback, all experimental APKM, same signature. Patch set
+  unchanged: the same 16 patches, Disable ads / Disable telemetry /
+  Strip tracking parameters default ON, other 13 off, no glass bar.
+- Upstream Brave changes since v3.4.0 NOT taken (scope unchanged):
+  Fullscreen mode, Allow incognito screenshots, Four-column new tab
+  tiles, Custom new tab wallpaper, Auto-hide toolbar with
+  accessibility services (upstream default ON), External download
+  manager, Scroll with volume keys; Brave Origin (default ON
+  upstream), Userscripts and DNS filter stay cut. The only upstream
+  edits touching kept patches were the Keep toolbar visible refactor
+  for Fullscreen mode and Strip tracking parameters moving to a shared
+  clean-links extension; neither is needed for 1.101.67/1.101.68 and
+  neither was ported.
+- Tracker/data verdict for this diff: clean. Only target versions,
+  version strings and docs changed in this fork; no new network hosts,
+  permissions, identifiers, clipboard/input access or analytics code,
+  and nothing that collects data was added.
