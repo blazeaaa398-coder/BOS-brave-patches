@@ -419,3 +419,39 @@ device-tested.
 - Tracker/data verdict for this diff: clean. One const/16 in one
   Brave method plus name/description/docs/version strings; no new
   hosts, permissions, identifiers or data collection.
+
+## 2026-12-26 Floating round search pill, shell removed (v3.4.21)
+
+- Bos: remove the bottom bar shell completely, only a round floating
+  pill; first check whether a native Chrome bottom toolbar shell
+  (round omnibox row + second button row) exists in Brave 1.101.68
+  to enable by patch/flag instead of the Brave shell.
+- Code check in the official Bravearm64Universal.apk 1.101.68
+  (sha256 622c5d62339459de40ac93c1be51e02bf80f04dad5b93c0ec864d38ce2ace2aa):
+  no such combined native shell. Chrome's bottom omnibox
+  (BottomOmnibox, AddressBarPreference/AddressBarSettingsFragment,
+  omnibox.is_in_bottom_position) is already the row Bos uses. The
+  second-row bottom toolbar (BrowsingModeBottomToolbarLinearLayout,
+  bottom_toolbar_buttons, BookmarksButton, SearchAccelerator inside
+  BraveScrollingBottomViewResourceFrameLayout) is mutually exclusive
+  with it by Brave code: its enabled check returns false when the
+  omnibox is at the bottom (brave_bottom_toolbar_enabled prefs), and
+  the bottom_container_slot is hidden when that toolbar is on. Both
+  rows together are not a flag/default; forcing them would fight
+  slot visibility, controls height and insets. No floating/rounded
+  omnibox feature flag exists in the dex (FloatingPillContainer is
+  the IPH pill component, not an omnibox shell).
+- Fallback maximum shipped: new default-on patch "Floating round
+  search pill" (19 patches). BarsFade floating mode: toolbar and
+  bottom-strip containers transparent, divider/shadow hidden, no
+  filler, navigation colour transparent; address pill fully round
+  (corner radius half height), margins 14dp left / 10dp right /
+  4dp top / 8dp bottom, stock shade re-read whenever Chromium
+  recolours the pill, tab/menu icons untouched, dynamic top bar
+  kept. Honest barrier: Chromium reserves the bottom strip for the
+  controls, the page does not draw around the pill; that strip shows
+  the window colour. Keyboard/insets/rotation are risk areas.
+- Dark launcher icon untouched (PNGs not in this diff). Tracker/data
+  verdict for this diff: clean. View styling only in the extension
+  plus one onResume hook; no new hosts, permissions, identifiers or
+  data collection. Not device-tested.
