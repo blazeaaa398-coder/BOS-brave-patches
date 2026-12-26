@@ -9,7 +9,7 @@ import app.template.patches.shared.Constants.COMPATIBILITY_BRAVE_EXPERIMENTAL
 import app.template.patches.shared.addInstructionsAtControlFlowLabelChecked
 import app.template.patches.shared.addInstructionsChecked
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val TAB = "Lorg/chromium/chrome/browser/tab/Tab;"
