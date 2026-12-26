@@ -27,10 +27,19 @@ public final class AmoledColors {
         NIGHT.set(night);
     }
 
-    /** Called with the color the lookup is about to return; returns the color to use. */
+    /**
+     * Called with the color the lookup is about to return; returns the color to use.
+     *
+     * Not gated on the system night mode: Brave's own Appearance theme can be set to
+     * Dark while the system is light, and then the Context uiMode is not night and the
+     * old gate silently did nothing (no AMOLED anywhere, and there is no setting for
+     * it in Brave). remapDark only touches opaque dark grey surface shades, so in the
+     * light theme the only colors it can reach are dark text/icon greys, which become
+     * black -- the intended look anyway.
+     */
     public static int remap(int color) {
         try {
-            return Boolean.TRUE.equals(NIGHT.get()) ? remapDark(color) : color;
+            return remapDark(color);
         } catch (Throwable ignored) {
             return color;
         }
@@ -46,9 +55,9 @@ public final class AmoledColors {
         int min = Math.min(r, Math.min(g, b));
         int spread = max - min;
         // Charcoal and blue-grey surface shades (#1F1F27, #1E2029, #121212, #202124 ...) become black
-        if (max <= 0x2A && spread <= 16) return 0xFF000000;
+        if (max <= 0x2F && spread <= 20) return 0xFF000000;
         // Raised dark surfaces (menus, omnibox, cards: #2E3039, #303134, #383839 ...) become near black
-        if (max <= 0x3B && spread <= 18) return 0xFF0C0C0E;
+        if (max <= 0x45 && spread <= 22) return 0xFF0C0C0E;
         return color;
     }
 }

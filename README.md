@@ -15,8 +15,8 @@ Brave Browser (`com.brave.browser`) Morphe patches, trimmed to Brave only.
   executed arbitrary JavaScript on visited pages.
 - **DNS filter** — forced a third-party DNS-over-HTTPS resolver (default
   CleanBrowsing Family) and locked the Secure DNS setting via enterprise policy.
-- Every non-Brave app from upstream (452 patches / ~116 apps upstream; 16 Brave
-  patches here; Disable ads, Disable telemetry and Strip tracking
-  parameters default on, the other 13 opt-in).
+- Every non-Brave app from upstream (452 patches / ~116 apps upstream; 17 Brave
+  patches here; Disable ads, Disable telemetry, Strip tracking
+  parameters and Dark launcher icon default on, the other 13 opt-in).
 
 Not device-tested. Unsigned by the upstream key.

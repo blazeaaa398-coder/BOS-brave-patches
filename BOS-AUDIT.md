@@ -155,3 +155,39 @@ DnsOverHttps policy code).
   version strings and docs changed in this fork; no new network hosts,
   permissions, identifiers, clipboard/input access or analytics code,
   and nothing that collects data was added.
+
+## 2026-12-26 Dark launcher icon + AMOLED fix (v3.4.7)
+
+- New patch **Dark launcher icon** (default ON, 17 patches now): adds a
+  night-qualified copy of Brave's adaptive launcher icon
+  (ic_launcher/app_icon + round) with only the background swapped to
+  #262626 (black-grey like the Phone/Telegram dock icons); the lion
+  foreground and monochrome layer are referenced unchanged, the day icon
+  is untouched. Flat-artwork icon variants (transparent foreground) are
+  skipped. Whether the ColorOS launcher loads the night variant and
+  redraws the dock on a theme change is device-only; not device-tested.
+- **AMOLED black theme fix**: there is no AMOLED setting in Brave by
+  design, the patch applies automatically -- but it was gated on the
+  system night mode (Context uiMode), so with Brave's own Appearance set
+  to Dark while the system is light it silently did nothing. The gate is
+  removed; remapDark only touches opaque dark grey surface shades
+  (widened: max <= 0x2F/spread <= 20 to black, max <= 0x45/spread <= 22
+  to near black). Description now says there is no setting.
+- Ads/telemetry re-audit (diff only, code read 2026-12-26): Disable ads
+  (default ON) nulls the sponsored NTP takeover wallpaper factory and
+  forces the Rewards ads signup dialog check false. Disable telemetry
+  (default ON) forces brave.p3a.enabled and brave.stats.reporting_enabled
+  off at every start, crash-upload consent reported not permitted and
+  its writer pinned false, install-referrer promo/attribution mapping
+  returns null. Strip tracking parameters (default ON) cleans copied/
+  shared links: utm_* plus gclid/gbraid/wbraid/fbclid/msclkid/twclid/
+  dclid/igshid/mc_eid/vero_id/_openstat, si on YouTube/Spotify only.
+  No ad/tracker SDK or endpoint is added by any patch in this fork;
+  Brave Origin, Userscripts and the DNS filter stay cut. First-party
+  Brave/Chromium traffic that patches do not remove: update/component
+  checks, Safe Browsing, sync/search suggestions if enabled, Rewards/
+  News/Wallet/Leo if the user turns them on, and the sites visited.
+  No absolute-zero claim.
+- Tracker/data verdict for this diff: clean. Resource XML + one colour
+  and the AMOLED colour remap only; no new hosts, permissions,
+  identifiers or data collection.
