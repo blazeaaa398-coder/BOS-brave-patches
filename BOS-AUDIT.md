@@ -455,3 +455,38 @@ device-tested.
   verdict for this diff: clean. View styling only in the extension
   plus one onResume hook; no new hosts, permissions, identifiers or
   data collection. Not device-tested.
+
+## 2026-12-26 Floating pill reverted, pill+tab shifted right (v3.4.22)
+
+- Bos tested BOS 1.0.61 / v3.4.21 on device (screenshot
+  2026-12-26 21:07, frankjol.nl): the pill looked unchanged, shell
+  still there. He said revert it. FloatingPillPatch.kt deleted,
+  BarsFade floating mode removed (installFloating, syncFloating,
+  clearShell, roundPill and helpers); bottom bar back exactly as
+  in BOS 1.0.60 / v3.4.20: shell kept, dynamic site colour top
+  and bottom, stock pill shade and shape, strip below in the
+  colour around the pill to the end of the screen, divider
+  transparent, no filler change. Back to 18 Brave patches,
+  defaults as 1.0.60 (AMOLED opt-in, default off).
+- Only new wish, clarified by Bos: move the search bar and the
+  tab button right towards the three-dot menu (not the buttons
+  towards the search bar); menu stays at the right edge, gaps
+  between pill, tab button and menu minimal, compact on the
+  right. Implemented in BarsFade.compactRight, called from the
+  existing bottom sync of the Dynamic site-coloured bars patch:
+  pill translationX +16dp, tab button +12dp, menu untouched.
+  Tab button identified as the second-rightmost small clickable
+  button right of the pill (pill subtree, incl. the Brave lion,
+  excluded); if fewer than two such buttons are found, only the
+  pill shifts. Absolute translation, reapplied on the watch
+  tick; touch area moves with the view, target size unchanged.
+  RTL layouts are left alone. Chromium positions these views in
+  its own toolbar onLayout, so translation is the maximum a
+  patch can do without fighting layout/insets/keyboard; the
+  pill does not grow, so the left shell space grows by the
+  shift. Honest limit stated to Bos, not device-tested.
+- Dark launcher icon untouched (PNGs not in this diff, gradient
+  and size as in 1.0.59/1.0.60). Tracker/data verdict for this
+  diff: clean. View translation only in the extension plus
+  description/docs/version strings; no new hosts, permissions,
+  identifiers or data collection.

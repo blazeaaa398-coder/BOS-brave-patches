@@ -70,9 +70,9 @@ val museStyleBarsPatch = bytecodePatch(
     name = "Dynamic site-coloured bars",
     description = "Status bar, top bar and bottom search/menu bar follow each site's " +
         "theme colour, also in dark mode and with AMOLED black theme, instead of a " +
-        "constant black top bar. Bottom strip sync applies only when the Floating " +
-        "round search pill patch is off; with it on, the bottom shell is removed " +
-        "and only the round pill floats. No setting in Brave.",
+        "constant black top bar. Search pill stock, strip below in the colour " +
+        "around the pill; pill and tab button shifted right towards the " +
+        "three-dot menu, which stays at the right edge. No setting in Brave.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
