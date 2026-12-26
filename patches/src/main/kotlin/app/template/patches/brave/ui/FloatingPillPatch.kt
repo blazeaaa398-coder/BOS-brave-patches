@@ -1,5 +1,6 @@
 package app.template.patches.brave.ui
 
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.template.patches.shared.Constants.COMPATIBILITY_BRAVE_EXPERIMENTAL
