@@ -309,3 +309,13 @@ DnsOverHttps policy code).
 - Same 18 patches, same defaults, AMOLED and HQ dark launcher icon
   kept. No new hosts, permissions, trackers or data collection.
   Not device-tested.
+
+## 2026-12-26 Search pill stays stock, strip takes bar colour (v3.4.15)
+
+Bos on 1.0.54: everything one shade is wrong -- do not change the search
+bar itself, it stays as it is; only the bottom strip takes the colour
+around the address pill. BarsFade: pill tinting removed, bar/container/
+window background no longer recoloured; navigation colour + bottom
+filler only, in the bottom bar background colour around the pill, to
+the end of the screen. Same 18 patches/defaults. No new hosts,
+permissions or data collection. Not device-tested.

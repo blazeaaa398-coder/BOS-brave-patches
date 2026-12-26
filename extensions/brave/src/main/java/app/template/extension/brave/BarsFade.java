@@ -2,7 +2,6 @@ package app.template.extension.brave;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -160,11 +159,11 @@ public final class BarsFade {
             int navColor = window.getNavigationBarColor();
             int chosen;
             if (isOpaque(toolbarColor)) {
-                // The visible bottom bar colour wins. Bos on 1.0.53: the
-                // zone below still differed from the search bar (the pill
-                // is a lighter shade of the bar, and the navigation colour
-                // Chromium sets is not always the visible bar colour), so
-                // one colour is now forced on every bottom surface below.
+                // Colour around the address pill (the bottom bar background)
+                // wins for the strip below only. Bos on 1.0.54: do not change
+                // the search pill itself -- it stays stock, its own shade,
+                // shape and all; only the strip under the bar takes the
+                // colour around the pill, to the end of the screen.
                 chosen = toolbarColor;
             } else if (isOpaque(navColor)) {
                 chosen = navColor;
@@ -174,23 +173,12 @@ public final class BarsFade {
             boolean changed = force || chosen != currentBarColor;
             currentBarColor = chosen;
             lastSetNavColor = chosen;
-            // Exactly one colour to the end of the screen, reapplied every
-            // sync because Chromium resets these on site/tab change:
-            // navigation zone, filler, window background, the bottom bar
-            // itself and its container, and the search pill inside it
-            // (tinted, shape kept). No shade difference anywhere.
+            // Only the strip below the bar: navigation colour + filler in
+            // the colour around the address pill, reapplied every sync
+            // because Chromium resets it on site/tab change. The search
+            // pill and the bar itself are never recoloured -- stock.
             window.setNavigationBarColor(chosen);
-            window.setBackgroundDrawable(new ColorDrawable(chosen));
             bottom.setBackgroundColor(chosen);
-            if (toolbar != null) {
-                toolbar.setBackgroundColor(chosen);
-                View parent = toolbar.getParent() instanceof View
-                        ? (View) toolbar.getParent() : null;
-                if (parent != null && parent.getWidth() >= toolbar.getWidth()) {
-                    parent.setBackgroundColor(chosen);
-                }
-                tintSearchPill(toolbar, chosen);
-            }
             // Filler height: the strip below the toolbar, or the gesture
             // inset inside it. Hidden when no bottom toolbar is shown
             // (fullscreen, toolbar hidden on scroll, keyboard screens).
@@ -215,39 +203,6 @@ public final class BarsFade {
         } catch (Throwable ignored) { }
     }
 
-
-    /**
-     * Tint the search pill (largest opaque-background descendant of the
-     * bottom bar) to exactly the bar colour, keeping its rounded shape.
-     * SRC_ATOP with an opaque tint replaces the pill shade inside its
-     * silhouette, so pill, bar and navigation zone are one colour.
-     */
-    private static void tintSearchPill(View toolbar, int color) {
-        try {
-            View[] best = new View[1];
-            int[] bestArea = new int[1];
-            findPill(toolbar, toolbar, best, bestArea);
-            if (best[0] != null) {
-                best[0].setBackgroundTintList(ColorStateList.valueOf(color));
-            }
-        } catch (Throwable ignored) { }
-    }
-
-    private static void findPill(View view, View toolbar, View[] best, int[] bestArea) {
-        if (!(view instanceof ViewGroup)) return;
-        ViewGroup group = (ViewGroup) view;
-        for (int i = 0; i < group.getChildCount(); i++) {
-            View child = group.getChildAt(i);
-            if (child.isShown() && child.getWidth() > toolbar.getWidth() * 0.4f
-                    && child.getHeight() > toolbar.getHeight() * 0.4f
-                    && child.getHeight() <= toolbar.getHeight()
-                    && isOpaque(drawableColor(child.getBackground()))) {
-                int area = child.getWidth() * child.getHeight();
-                if (area > bestArea[0]) { bestArea[0] = area; best[0] = child; }
-            }
-            findPill(child, toolbar, best, bestArea);
-        }
-    }
 
     private static boolean isOpaque(int color) {
         return (color >>> 24) == 0xFF;
