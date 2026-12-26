@@ -59,9 +59,10 @@ internal object TabbedActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val museStyleBarsPatch = bytecodePatch(
     name = "Muse-style bar fade",
-    description = "Bars never take a site's colour. Fade only at the top and only " +
-        "above the website header, gradually into black (dark mode) or white " +
-        "(light mode) like the Muse app; the website header stays fully visible. " +
+    description = "Bars never take a site's colour. Transparent status bar with " +
+        "the page showing through under the clock and battery, Muse-style fade-out " +
+        "ending at the top of the website header; header buttons stay fully visible " +
+        "and tappable. " +
         "No bottom fade and no strip: the search pill stays stock and only the strip " +
         "below the bar takes the colour around the address pill, to the end of the screen. No setting in Brave.",
     default = true,

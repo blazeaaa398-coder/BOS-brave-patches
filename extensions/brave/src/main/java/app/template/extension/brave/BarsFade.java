@@ -23,13 +23,13 @@ import java.util.WeakHashMap;
 /**
  * Muse-style bar fade for Brave ("Muse-style bar fade" patch).
  *
- *  - top only, and only above the website header: a gradient overlay
- *    confined to the status-bar zone (exactly status_bar_height tall,
- *    gravity top), opaque black in dark mode / opaque white in light
- *    mode at the very top where the clock and battery sit, dissolving
- *    smoothly (smootherstep alpha, zero slope at the lower edge) by the
- *    bottom of the status bar. It never extends over the website
- *    header -- the header stays fully visible, like in the Muse app.
+ *  - top: transparent status bar, page shows through under the clock
+ *    and battery, with a Muse-style fade-out over the top of the page:
+ *    darkening strongest at the very top, dissolving smoothly to zero
+ *    below the status bar. The website header stays visible through
+ *    the fade, never covered by a solid strip. Bos on 1.0.55: the old
+ *    solid black status bar plus a gradient confined to that zone was
+ *    invisible -- nothing changed on device, a black strip remained.
  *  - bottom: no fade and no strip. The search/menu bar keeps whatever
  *    colour it has (site colour or Brave default); the navigation /
  *    gesture zone below it is painted exactly that same colour all the
@@ -79,25 +79,25 @@ public final class BarsFade {
             int statusPx = dimen(activity, "status_bar_height");
             if (statusPx <= 0) statusPx = Math.round(24 * density);
 
-            // Bars themselves: solid fade colour on top, no divider and
-            // no system contrast scrim darkening either bar.
-            window.setStatusBarColor(fadeColor);
-            noContrastScrim(window);
-            setBarIconContrast(window, decor, night);
+            // Transparent status bar + edge-to-edge top, so the page
+            // itself shows through under the clock and battery.
+            syncTop(activity, window, root);
 
-            // Top gradient overlay, confined to the status-bar zone above
-            // the website header; never over the header itself.
+            // Muse fade overlay: status bar + 24dp, ending at the top of
+            // the website header; header buttons visible and tappable.
+            int fadePx = statusPx + Math.round(24 * density);
             View top = findByTag(root, TAG_TOP);
             if (top == null) {
                 top = new View(activity);
                 top.setTag(TAG_TOP);
                 top.setClickable(false);
                 top.setFocusable(false);
+                top.setOnTouchListener((v, e) -> false);
                 root.addView(top, new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, statusPx, Gravity.TOP));
+                        ViewGroup.LayoutParams.MATCH_PARENT, fadePx, Gravity.TOP));
             } else {
                 top.setLayoutParams(new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, statusPx, Gravity.TOP));
+                        ViewGroup.LayoutParams.MATCH_PARENT, fadePx, Gravity.TOP));
             }
             top.setBackground(gradient(fadeColor));
             top.bringToFront();
@@ -128,6 +128,26 @@ public final class BarsFade {
         } catch (Throwable ignored) {
             // Bars keep stock colours; never break Brave for a fade.
         }
+    }
+
+    /**
+     * Transparent status bar with the page drawn under it. Reapplied on
+     * every sync because Chromium recolours the bar on navigation.
+     */
+    private static void syncTop(Activity activity, Window window, ViewGroup root) {
+        try {
+            boolean night = isNight(activity);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            noContrastScrim(window);
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.setDecorFitsSystemWindows(false);
+            }
+            int vis = root.getSystemUiVisibility();
+            vis |= View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+            root.setSystemUiVisibility(vis);
+            setBarIconContrast(window, root, night);
+        } catch (Throwable ignored) { }
     }
 
     /** Kill the system scrim that darkens the bar zones into a strip. */
@@ -244,16 +264,17 @@ public final class BarsFade {
     }
 
     /**
-     * Top gradient confined to the status-bar zone: opaque at the very
-     * top, alpha 1-smootherstep(t) to zero with zero slope at the lower
-     * edge, right where the website header begins.
+     * Muse fade: alpha 0.92*(1-t)^3, strongest at the very top over
+     * the transparent status bar, ending at the top of the website
+     * header -- by the header buttons the fade is already gone, they
+     * stay fully visible and tappable. Overlay never eats touches.
      */
     private static GradientDrawable gradient(int color) {
         int stops = 24;
         int[] colors = new int[stops];
         for (int i = 0; i < stops; i++) {
             float t = i / (float) (stops - 1);
-            int a = Math.round((1f - smoothstep(t)) * 255f);
+            int a = Math.round(0.92f * (float) Math.pow(1f - t, 3.0) * 255f);
             colors[i] = (a << 24) | (color & 0x00FFFFFF);
         }
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors);
@@ -365,6 +386,8 @@ public final class BarsFade {
                         lastSyncMs = now;
                         Context ctx = root.getContext();
                         if (ctx instanceof Activity) {
+                            syncTop((Activity) ctx, ((Activity) ctx).getWindow(), root);
+                            top.bringToFront();
                             syncBottom((Activity) ctx, ((Activity) ctx).getWindow(),
                                     root, bottom, false);
                         }

@@ -319,3 +319,16 @@ window background no longer recoloured; navigation colour + bottom
 filler only, in the bottom bar background colour around the pill, to
 the end of the screen. Same 18 patches/defaults. No new hosts,
 permissions or data collection. Not device-tested.
+
+## 2026-12-26 Transparent status bar + Muse fade (v3.4.16)
+
+Bos on 1.0.55: nothing changed on device, black strip remained.
+Cause: solid black status bar, page did not draw under it, gradient
+confined to that zone was invisible on black. Fix: status bar
+transparent, edge-to-edge top (decorFitsSystemWindows false, layout
+fullscreen), page shows through under clock/battery, fade overlay
+status+24dp alpha 0.92*(1-t)^3 ending at the top of the website
+header, header buttons visible/tappable, overlay never eats touches,
+reapplied on sync. Bottom unchanged from 1.0.55 (pill stock, strip
+colour around pill). No new hosts/permissions/trackers. Not
+device-tested.
