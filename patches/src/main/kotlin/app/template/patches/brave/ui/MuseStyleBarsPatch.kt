@@ -59,9 +59,10 @@ internal object TabbedActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val museStyleBarsPatch = bytecodePatch(
     name = "Muse-style bar fade",
-    description = "Bars never take a site's colour. Top fades gradually into black " +
-        "(dark mode) or white (light mode) like the Muse app, bottom fades into the " +
-        "search bar with no separating line. No setting in Brave.",
+    description = "Bars never take a site's colour. Fade only at the top and only " +
+        "above the website header, gradually into black (dark mode) or white " +
+        "(light mode) like the Muse app; the website header stays fully visible. " +
+        "No bottom fade, only no separating line under the search bar. No setting in Brave.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
@@ -81,14 +82,12 @@ val museStyleBarsPatch = bytecodePatch(
             """,
         )
 
-        // 2. Install the gradient overlays on every resume (idempotent in the
-        //    extension). A status-bar colour is one solid int in Android, so
-        //    the gradient is an overlay covering the status-bar area and
-        //    dissolving into the page below it -- the maximum achievable,
-        //    and how the Muse top fade reads. Bottom gradient sits behind
-        //    the bottom toolbar and the navigation bar/divider take the
-        //    toolbar colour, so no strip separates the bottom from the
-        //    search bar.
+        // 2. Install the top gradient overlay on every resume (idempotent
+        //    in the extension), confined to the status-bar zone above the
+        //    website header -- Bos verdict on 1.0.51: its 72dp fade covered
+        //    the website header, and no bottom fade is wanted at all. The
+        //    navigation bar/divider still take the bottom toolbar colour,
+        //    so no strip separates the bottom from the search bar.
         val onResume = TabbedActivityOnResumeFingerprint.method
         val returns = onResume.instructions.withIndex()
             .filter { it.value.opcode == Opcode.RETURN_VOID }

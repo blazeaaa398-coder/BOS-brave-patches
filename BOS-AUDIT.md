@@ -252,3 +252,18 @@ DnsOverHttps policy code).
 - Tracker/data verdict for this diff: clean. No new hosts, permissions,
   identifiers, clipboard/input access or data collection; the extension
   only draws two gradient views and sets bar colours.
+
+## 2026-12-26 Muse-style bar fade top-only (v3.4.12)
+
+- Bos verdict on 1.0.51: no bottom fade at all; fade only at the top and
+  only above the website header -- the 1.0.51 fade covered the website
+  header so it was not visible what happens in it.
+- BarsFade: bottom gradient view removed entirely (navigation bar still
+  takes the bottom toolbar colour, divider transparent, so no separating
+  line under the search bar). Top overlay height is now exactly the
+  status-bar height, gradient opaque black (dark) / white (light) at the
+  very top dissolving to zero alpha with zero slope at the bottom of the
+  status bar, right where the website header begins. Header untouched.
+- Same 18 patches, same defaults, site theming still off for all sites,
+  AMOLED and HQ dark launcher icon kept. No new hosts, permissions,
+  trackers or data collection. Not device-tested.
