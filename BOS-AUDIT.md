@@ -219,3 +219,36 @@ DnsOverHttps policy code).
 - Tracker/data verdict for this diff: clean. One const/16 instruction in
   one Brave method plus docs/version strings; no new hosts, permissions,
   identifiers, clipboard/input access or data collection.
+
+## 2026-12-26 Muse-style bar fade (v3.4.11, replaces Dynamic site-coloured bars)
+
+- Бос device verdict on 3.4.10 / BOS 1.0.50: dynamic site colour worked
+  where a site gives a theme-color (APKMirror orange top and bottom) and
+  stayed a black strip where it does not (Vrbo, Telegram, BigGym, Brave
+  Search). His call: no site adaptation for any site -- a Muse-style
+  transition for all sites instead: gradient into black upward in dark
+  mode, into white upward in light mode, and no separating strip/line
+  between the very bottom and the search bar.
+- Dynamic site-coloured bars patch removed. New patch **Muse-style bar
+  fade** (default ON, still 18 patches):
+  1. isThemingAllowed(Tab) forced false for every site (same fingerprint
+     as 3.4.10), so status/top/bottom bars keep Brave's own default
+     colour on APKMirror too -- sites never colour the bars.
+  2. ChromeTabbedActivity.onResume hooks extension BarsFade.install:
+     top gradient overlay (opaque black dark / white light at the top,
+     smootherstep alpha to zero below the status bar, no step or line),
+     bottom gradient behind the bottom toolbar fading the page into the
+     toolbar background colour, navigation bar set to that colour and
+     its divider transparent -- no line between bottom edge and search
+     bar. Overlays never consume touches; hidden in fullscreen video.
+- Technical maximum stated honestly: an Android status/navigation bar
+  colour is a single solid int, a gradient inside the status bar itself
+  is not possible by patch. The overlay covering the status-bar area
+  and dissolving into the content is the maximum achievable and reads
+  as the Muse top fade. Light/dark follows the system night mode.
+- AMOLED black theme kept (interior pure black, still opt-in); with it
+  the bottom toolbar/nav are pure black and the fade meets them
+  seamlessly. Dark launcher icon HQ untouched.
+- Tracker/data verdict for this diff: clean. No new hosts, permissions,
+  identifiers, clipboard/input access or data collection; the extension
+  only draws two gradient views and sets bar colours.

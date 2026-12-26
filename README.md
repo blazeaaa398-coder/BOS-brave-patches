@@ -17,7 +17,7 @@ Brave Browser (`com.brave.browser`) Morphe patches, trimmed to Brave only.
   CleanBrowsing Family) and locked the Secure DNS setting via enterprise policy.
 - Every non-Brave app from upstream (452 patches / ~116 apps upstream; 18 Brave
   patches here; Disable ads, Disable telemetry, Strip tracking
-  parameters, Dark launcher icon and Dynamic site-coloured bars default
+  parameters, Dark launcher icon and Muse-style bar fade default
   on, the other 13 opt-in).
 
 Not device-tested. Unsigned by the upstream key.
