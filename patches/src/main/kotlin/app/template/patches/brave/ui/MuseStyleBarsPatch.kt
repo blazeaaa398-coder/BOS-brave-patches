@@ -62,7 +62,7 @@ val museStyleBarsPatch = bytecodePatch(
     description = "Bars never take a site's colour. Fade only at the top and only " +
         "above the website header, gradually into black (dark mode) or white " +
         "(light mode) like the Muse app; the website header stays fully visible. " +
-        "No bottom fade and no dark strip under the search bar: the navigation zone is exactly "
+        "No bottom fade and no dark strip under the search bar: the navigation zone is exactly " +
         "the search/menu bar colour to the edge of the screen. No setting in Brave.",
     default = true,
 ) {
