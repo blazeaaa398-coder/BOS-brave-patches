@@ -191,3 +191,31 @@ DnsOverHttps policy code).
 - Tracker/data verdict for this diff: clean. Resource XML + one colour
   and the AMOLED colour remap only; no new hosts, permissions,
   identifiers or data collection.
+
+## 2026-12-26 Dynamic site-coloured bars (v3.4.10)
+
+- Cause of the black bars: Chromium's TopUiThemeColorProvider
+  .isThemingAllowed(Tab) disallows a site's theme-color in night mode
+  (allowThemingInNightMode=false for the tabbed activity), so the status
+  bar, top toolbar and bottom search/menu bar fall back to the default
+  dark surface colour, which AMOLED remaps to pure black. Before
+  AMOLED/night mode the same bars coloured dynamically per site from
+  theme-color (e.g. APKMirror #FF8B14 orange, top and bottom). No Brave
+  setting controls this; Appearance > Dynamic colors is the system
+  palette, not the site colour.
+- New patch **Dynamic site-coloured bars** (default ON, 18 patches):
+  fingerprint isThemingAllowed by shape (Tab param, kept
+  isNativePage/isIncognito calls, the only invoke-static (Context)Z =
+  ColorUtils.inNightMode, the only Tab ()Context call; unique in the
+  official Brave 1.101.68 Bravearm64Universal.apk dex, t0l.q). The patch
+  forces that inNightMode result to false and changes nothing else:
+  incognito/native pages keep the default colour, the too-bright
+  theme-colour guard stays, icon tint and status-bar contrast are still
+  Chromium's choice from the site colour. No colour is hardcoded.
+- AMOLED black theme is kept (interior dark surfaces pure black, still
+  default OFF/opt-in); it no longer decides the bars. Its description
+  now says so. Dark launcher icon high-quality foregrounds from 3.4.9
+  are untouched.
+- Tracker/data verdict for this diff: clean. One const/16 instruction in
+  one Brave method plus docs/version strings; no new hosts, permissions,
+  identifiers, clipboard/input access or data collection.

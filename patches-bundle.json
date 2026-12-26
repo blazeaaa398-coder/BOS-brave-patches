@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T17:10:00",
-  "description": "BOS Brave Patches 3.4.8: Brave Browser 1.101.68 / 1.101.67 (1.101.66 and 1.101.63 kept for rollback), experimental APKM targets, 17 patches (Disable ads, Disable telemetry, Strip tracking parameters and Dark launcher icon default on, other 13 off). Dark launcher icon fixed: in night mode the icon is fully dark-filled, the lion's white face and inner gaps are recoloured #262626 like the background, orange outline kept, day icon untouched. AMOLED black theme as in 3.4.7. No glass bar. Fork of heval99/Heval-Morphe-Patches trimmed to Brave only; Brave Origin, Userscripts and DNS filter cut. See BOS-AUDIT.md. Not device-tested.",
-  "download_url": "https://github.com/blazeaaa398-coder/BOS-brave-patches/releases/download/v3.4.8/patches-3.4.8.mpp",
+  "created_at": "2026-12-26T17:45:00",
+  "description": "BOS Brave Patches 3.4.10: Brave Browser 1.101.68 / 1.101.67 (1.101.66 and 1.101.63 kept for rollback), experimental APKM targets, 18 patches (Disable ads, Disable telemetry, Strip tracking parameters, Dark launcher icon and Dynamic site-coloured bars default on, other 13 off). New Dynamic site-coloured bars: status bar, top bar and bottom search/menu bar follow each site theme colour also in dark mode and with AMOLED black theme, per site, nothing hardcoded; AMOLED interior blacks and the high-quality dark launcher icon from 3.4.9 kept. No glass bar. Fork of heval99/Heval-Morphe-Patches trimmed to Brave only; Brave Origin, Userscripts and DNS filter cut. See BOS-AUDIT.md. Not device-tested.",
+  "download_url": "https://github.com/blazeaaa398-coder/BOS-brave-patches/releases/download/v3.4.10/patches-3.4.10.mpp",
   "signature_download_url": "",
-  "version": "3.4.8"
+  "version": "3.4.10"
 }

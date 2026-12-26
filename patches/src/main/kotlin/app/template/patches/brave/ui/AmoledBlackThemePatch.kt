@@ -33,7 +33,8 @@ internal object ThemeColorResolverFingerprint : Fingerprint(
 val amoledBlackThemePatch = bytecodePatch(
     name = "AMOLED black theme",
     description = "Turns the dark theme's grey backgrounds pure black. No setting in Brave: " +
-        "it applies automatically whenever Brave uses its dark theme.",
+        "it applies automatically whenever Brave uses its dark theme. The bars keep " +
+        "following each site's colour (Dynamic site-coloured bars).",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
