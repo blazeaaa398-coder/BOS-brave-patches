@@ -292,3 +292,20 @@ DnsOverHttps policy code).
   opt-in OFF), HQ dark launcher icon kept. No new hosts, permissions,
   trackers or data collection; the extension only draws the top
   gradient and bottom filler and sets bar colours. Not device-tested.
+
+## 2026-12-26 Bottom exactly one colour to the end of the screen (v3.4.14)
+
+- Bos on 1.0.53: the lower bar still differs in colour from the search
+  bar; it must be one colour to the end of the screen. Measured on his
+  APKMirror frame: search pill #F88640, bar #F86811 - the pill is a
+  lighter shade, and the navigation colour Chromium sets is not always
+  the visible bar colour.
+- BarsFade: the visible bottom toolbar colour now wins and is forced,
+  reapplied on every sync (Chromium resets on site/tab change), on the
+  navigation colour, bottom filler, window background, the bottom bar
+  and its container, and the search pill tinted to exactly that colour
+  with its rounded shape kept. Contrast enforcement stays off, divider
+  transparent. Top fade above the header unchanged.
+- Same 18 patches, same defaults, AMOLED and HQ dark launcher icon
+  kept. No new hosts, permissions, trackers or data collection.
+  Not device-tested.
