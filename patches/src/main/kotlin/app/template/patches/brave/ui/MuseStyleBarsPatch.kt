@@ -58,12 +58,10 @@ internal object TabbedActivityOnResumeFingerprint : Fingerprint(
 
 @Suppress("unused")
 val museStyleBarsPatch = bytecodePatch(
-    name = "Muse-style bar fade",
-    description = "Bars never take a site's colour. Transparent status bar with " +
-        "the page showing through under the clock and battery, Muse-style fade-out " +
-        "ending at the top of the website header; header buttons stay fully visible " +
-        "and tappable. " +
-        "No bottom fade and no strip: the search pill stays stock and only the strip " +
+    name = "Bars without site colour",
+    description = "Bars never take a site's colour: the status bar and the bottom " +
+        "search/menu bar keep Brave's own default colour on every site. " +
+        "No bottom strip: the search pill stays stock and only the strip " +
         "below the bar takes the colour around the address pill, to the end of the screen. No setting in Brave.",
     default = true,
 ) {
@@ -84,10 +82,15 @@ val museStyleBarsPatch = bytecodePatch(
             """,
         )
 
-        // 2. Install the top gradient overlay on every resume (idempotent
-        //    in the extension), confined to the status-bar zone above the
-        //    website header -- Bos verdict on 1.0.51: its 72dp fade covered
-        //    the website header, and no bottom fade is wanted at all.
+        // 2. Bottom strip sync on every resume (idempotent in the
+        //    extension). The top fade overlay from BOS 1.0.51-1.0.58 was
+        //    removed in v3.4.19: it changed nothing on Bos's device.
+        //    Chromium paints the status-bar zone itself
+        //    (EdgeToEdgeBaseLayout.onDraw, theme colour) and pads the
+        //    content below it in two places; its own top edge-to-edge
+        //    is behind the EdgeToEdgeTopInset feature (default off in
+        //    Brave) and page opt-in, so a transparent status bar with
+        //    the page showing through is not achievable by this patch.
         //    Bottom (Bos on 1.0.52): no dark strip under the search bar.
         //    The strip was Android's navigation-bar contrast scrim
         //    darkening the bar colour; the extension turns contrast

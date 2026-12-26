@@ -367,3 +367,31 @@ device-tested.
   re-matched by final canvas height, no near-white left, HQ edges kept.
 - Same 18 patches/defaults. No new hosts, permissions, trackers or
   data collection. Not device-tested.
+
+## 2026-12-26 Icon back to 1.0.57, top fade removed (v3.4.19)
+
+- Bos on 1.0.58: the top bar still did not change at all, and the
+  enlarged dock lion looked strange -- better as it was. Icon PNGs
+  reverted byte-identical to v3.4.17 (1.0.57 gradient like the Phone
+  icon, original lion size).
+- Top bar deep check in the official Brave 1.101.68 APK
+  (Bravearm64Universal.apk, sha256 622c5d62...): Chromium paints the
+  status-bar zone itself. EdgeToEdgeBaseLayout.onDraw fills the
+  statusBar rect with the theme colour (paint set by the system-bar
+  colour helper), its onApplyWindowInsets pads the base layout by
+  the status inset, and EdgeToEdgeControllerImpl additionally pads
+  android.R.id.content. setStatusBarColor is ignored at targetSdk
+  37. Chromium's own top edge-to-edge ("top scalp") is behind the
+  EdgeToEdgeTopInset feature -- default off in Brave -- and even
+  then only for native pages or pages opting in via viewport-fit
+  (EdgeToEdgeUtils.supportsEnableTopEdgeToEdge). The 1.0.58 fix
+  cleared only the base-layout padding, one of three layers, which
+  is why nothing changed on device. Making the page draw under the
+  clock/battery would require enabling that feature plus forcing
+  page opt-in and the scalp state machine inside Chromium -- not
+  provable by patch, so the fade overlay and transparent-status-bar
+  calls are removed instead of promised again. Patch renamed
+  "Muse-style bar fade" -> "Bars without site colour": site theming
+  stays off and the bottom strip sync (working, Bos-approved in
+  1.0.55) is kept unchanged. Same 18 patches/defaults. No new
+  hosts, permissions, trackers or data collection. Not device-tested.
