@@ -267,3 +267,28 @@ DnsOverHttps policy code).
 - Same 18 patches, same defaults, site theming still off for all sites,
   AMOLED and HQ dark launcher icon kept. No new hosts, permissions,
   trackers or data collection. Not device-tested.
+
+## 2026-12-26 No dark strip under the search bar (v3.4.13)
+
+- Bos on 1.0.52: top fade understood/confirmed (only above the website
+  header, in the status-bar zone with clock/battery, like Muse); bottom
+  bar takes a colour (orange on APKMirror, other colours elsewhere) and
+  under the search bar there is a dark strip that must not be there.
+- Cause, measured on his frames: the strip is a darker shade of the bar
+  colour (orange #F86811 bar -> #622A05 strip; navy #242632 -> #0F1014).
+  That is Android navigation-bar contrast enforcement (default on since
+  API 29) darkening the navigation colour below the toolbar, plus a
+  one-shot onResume sync that Chromium overwrote on site/tab change.
+- BarsFade: setNavigationBarContrastEnforced(false) and
+  setStatusBarContrastEnforced(false); navigation colour re-synced to
+  the bottom toolbar colour (Chromium's own navigation colour adopted
+  when it recolours, toolbar/container background otherwise) a few
+  times a second and after layout; bottom filler view in that colour
+  over the gesture inset for edge-to-edge windows; divider transparent.
+  Bar colour itself unchanged, whatever colour it has. Filler hidden in
+  fullscreen / when no bottom toolbar is shown. Top overlay unchanged:
+  exactly status_bar_height, above the header, header never covered.
+- Same 18 patches, same defaults (Muse-style bar fade ON, AMOLED
+  opt-in OFF), HQ dark launcher icon kept. No new hosts, permissions,
+  trackers or data collection; the extension only draws the top
+  gradient and bottom filler and sets bar colours. Not device-tested.

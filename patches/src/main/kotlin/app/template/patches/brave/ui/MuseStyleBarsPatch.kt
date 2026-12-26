@@ -62,7 +62,8 @@ val museStyleBarsPatch = bytecodePatch(
     description = "Bars never take a site's colour. Fade only at the top and only " +
         "above the website header, gradually into black (dark mode) or white " +
         "(light mode) like the Muse app; the website header stays fully visible. " +
-        "No bottom fade, only no separating line under the search bar. No setting in Brave.",
+        "No bottom fade and no dark strip under the search bar: the navigation zone is exactly "
+        "the search/menu bar colour to the edge of the screen. No setting in Brave.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
@@ -85,9 +86,13 @@ val museStyleBarsPatch = bytecodePatch(
         // 2. Install the top gradient overlay on every resume (idempotent
         //    in the extension), confined to the status-bar zone above the
         //    website header -- Bos verdict on 1.0.51: its 72dp fade covered
-        //    the website header, and no bottom fade is wanted at all. The
-        //    navigation bar/divider still take the bottom toolbar colour,
-        //    so no strip separates the bottom from the search bar.
+        //    the website header, and no bottom fade is wanted at all.
+        //    Bottom (Bos on 1.0.52): no dark strip under the search bar.
+        //    The strip was Android's navigation-bar contrast scrim
+        //    darkening the bar colour; the extension turns contrast
+        //    enforcement off, keeps the navigation colour synced to the
+        //    bottom toolbar colour and fills the gesture inset with that
+        //    same colour to the edge of the screen, divider transparent.
         val onResume = TabbedActivityOnResumeFingerprint.method
         val returns = onResume.instructions.withIndex()
             .filter { it.value.opcode == Opcode.RETURN_VOID }
