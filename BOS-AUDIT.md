@@ -332,3 +332,20 @@ header, header buttons visible/tappable, overlay never eats touches,
 reapplied on sync. Bottom unchanged from 1.0.55 (pill stock, strip
 colour around pill). No new hosts/permissions/trackers. Not
 device-tested.
+
+## 2026-12-26 Dark icon gradient like the Phone icon (v3.4.17)
+
+- Bos on 1.0.55 dock screenshot: Brave background exactly like the Phone
+  icon -- top a little lighter, bottom falling into shadow, icon looks
+  convex. Measured on his frame: Phone visible gradient about #2f top to
+  #11 bottom (Brave flat #262626 rendered #20 in the same frame).
+- DarkLauncherIconPatch: night background is now a gradient drawable
+  (#383838 -> #262626 centre -> #141414 over the icon canvas, so the
+  visible centre spans about #31 to #19) instead of the flat colour.
+  Foreground PNGs (all 5 densities) regenerated from the approved HQ
+  artwork: dark fill shifted by the same gradient per canvas height,
+  weight by desaturation so orange pixels and HQ edges stay untouched,
+  white gaps inside the lion take the gradient, near-white left = 0.
+- Same 18 patches/defaults, transparent status bar + Muse fade from
+  v3.4.16 kept. No new hosts, permissions, trackers or data collection.
+  Not device-tested.

@@ -9,17 +9,37 @@ import java.io.File
 
 private const val NIGHT_BACKGROUND = "bos_brave_icon_background_night"
 
+// Night background gradient, measured on Bos's dock screenshot against the
+// Phone icon: top a little lighter, bottom falling into shadow, so the
+// icon looks convex. Same stops are baked into the foreground PNG fill
+// (white face and inner gaps), by canvas height, so lion and background
+// match seamlessly at every height.
+private val NIGHT_BACKGROUND_DRAWABLE = """
+    <?xml version="1.0" encoding="utf-8"?>
+    <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+        <gradient
+            android:type="linear"
+            android:angle="270"
+            android:startColor="#ff383838"
+            android:centerColor="#ff262626"
+            android:centerY="0.5"
+            android:endColor="#ff141414" />
+    </shape>
+""".trimIndent()
+
 /**
- * Dark launcher icon in night mode: the orange lion fully filled with the
- * black-grey colour (#262626, like the Phone/Telegram dock icons) instead of
- * white, including the white face and inner gaps of the lion itself.
+ * Dark launcher icon in night mode: the orange lion on a black-grey
+ * gradient like the Phone dock icon (top a little lighter, bottom falling
+ * into shadow, convex look), the white face and inner gaps of the lion
+ * itself filled with the same gradient by height instead of white.
  *
  * Brave's default icon is an adaptive icon (drawable/ic_launcher, plus the
  * round variant): a layered_app_icon foreground (orange lion with a white
  * face, WebP per density) over a white background. This patch adds a
  * night-qualified copy of that adaptive icon with the background swapped for
- * the dark colour, and night-qualified copies of the foreground per density
- * with every near-white pixel recoloured to the same dark colour, so no
+ * the gradient drawable, and night-qualified copies of the foreground per
+ * density with every near-white pixel recoloured to the same gradient, so no
  * white gaps remain inside the lion; the orange outline is unchanged. The
  * recoloured foregrounds ship as patch resources (brave/dark-icon/<density>.png,
  * generated from the official Brave 1.101.68 foreground artwork). The day
@@ -39,14 +59,14 @@ private object DarkIconSource {
 @Suppress("unused")
 val darkLauncherIconPatch = resourcePatch(
     name = "Dark launcher icon",
-    description = "In night mode the launcher icon is fully dark-filled: the orange lion outline with the white face and inner gaps recoloured dark, on a dark background.",
+    description = "In night mode the launcher icon is dark like the Phone icon: orange lion on a grey gradient, lighter at the top and falling into shadow at the bottom, white face and inner gaps filled with the same gradient.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
 
     execute {
         // Patcher decodes resources on request: decode what is read below.
-        decode("res/mipmap*", "res/drawable*", "res/values/colors.xml")
+        decode("res/mipmap*", "res/drawable*")
         val res = this["res"]
 
         val names = listOf("ic_launcher", "ic_launcher_round", "app_icon", "app_icon_round")
@@ -57,18 +77,11 @@ val darkLauncherIconPatch = resourcePatch(
             .filter { it.isFile && it.readText().contains("<adaptive-icon") }
         if (icons.isEmpty()) throw PatchException("no adaptive launcher icon (ic_launcher/app_icon) found")
 
-        // The dark background colour, as a resource: some launchers show the
-        // default icon for a colour written straight into the layer.
-        document("res/values/colors.xml").use { xml ->
-            val existing = xml.getElementsByTagName("color")
-            val present = (0 until existing.length)
-                .any { (existing.item(it) as Element).getAttribute("name") == NIGHT_BACKGROUND }
-            if (!present) {
-                val colour = xml.createElement("color")
-                colour.setAttribute("name", NIGHT_BACKGROUND)
-                colour.textContent = "#ff262626"
-                xml.documentElement.appendChild(colour)
-            }
+        // The gradient background, as a drawable resource: some launchers
+        // show the default icon for a colour written straight into the layer.
+        resourceFile("res/drawable-night/$NIGHT_BACKGROUND.xml").apply {
+            parentFile.mkdirs()
+            writeText(NIGHT_BACKGROUND_DRAWABLE)
         }
 
         var written = 0
@@ -96,7 +109,7 @@ val darkLauncherIconPatch = resourcePatch(
             val nightIcon = buildString {
                 appendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>")
                 appendLine("<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\">")
-                appendLine("    <background android:drawable=\"@color/$NIGHT_BACKGROUND\" />")
+                appendLine("    <background android:drawable=\"@drawable/$NIGHT_BACKGROUND\" />")
                 appendLine(layer("foreground", fg))
                 monochrome?.let { appendLine(layer("monochrome", it)) }
                 appendLine("</adaptive-icon>")
@@ -118,7 +131,7 @@ val darkLauncherIconPatch = resourcePatch(
         )
 
         // Night foregrounds with the lion's white face and inner gaps filled
-        // with the same dark colour. The night adaptive icon references
+        // with the same gradient, by canvas height. The night adaptive icon references
         // @mipmap/layered_app_icon, which resolves to these night-qualified
         // copies in night mode; the day foreground stays untouched.
         for (density in listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")) {
