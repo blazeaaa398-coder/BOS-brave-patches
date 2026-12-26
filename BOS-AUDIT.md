@@ -395,3 +395,27 @@ device-tested.
   stays off and the bottom strip sync (working, Bos-approved in
   1.0.55) is kept unchanged. Same 18 patches/defaults. No new
   hosts, permissions, trackers or data collection. Not device-tested.
+
+## 2026-12-26 Dynamic site-coloured bars back (v3.4.20)
+
+- Bos on 1.0.59 (APKMirror screenshot, orange header, black top and
+  bottom bars): bring Dynamic Color back, better than a constant
+  black bar on top.
+- Restored exactly the 1.0.50 / v3.4.10 mechanism: the patch no
+  longer forces TopUiThemeColorProvider.isThemingAllowed(Tab) to
+  false; it forces only the ColorUtils.inNightMode(Context) result
+  inside it to false, so night mode no longer discards each site's
+  theme-color. Status bar, top bar and bottom search/menu bar
+  follow the site colour per site, nothing hardcoded; incognito
+  and native pages keep the default, the too-bright guard and
+  Chromium icon-contrast choice stay stock.
+- Patch renamed back "Bars without site colour" -> "Dynamic
+  site-coloured bars", default on. Bottom strip sync unchanged:
+  search pill stock, only the strip below the bar takes the colour
+  around the address pill to the end of the screen, divider
+  transparent. Dark launcher icon as in 3.4.19 untouched (PNGs not
+  in this diff). AMOLED description fixed to say the bars follow
+  each site's colour again.
+- Tracker/data verdict for this diff: clean. One const/16 in one
+  Brave method plus name/description/docs/version strings; no new
+  hosts, permissions, identifiers or data collection.

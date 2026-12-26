@@ -7,8 +7,8 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.template.patches.shared.Constants.COMPATIBILITY_BRAVE_EXPERIMENTAL
 import app.template.patches.shared.addInstructionsAtControlFlowLabelChecked
-import app.template.patches.shared.addInstructionsChecked
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -17,17 +17,26 @@ private const val CONTEXT = "Landroid/content/Context;"
 private const val BARS_FADE = "Lapp/template/extension/brave/BarsFade;"
 
 // Chromium's TopUiThemeColorProvider.isThemingAllowed(Tab)Z (t0l.q in Brave 1.101.68):
-// the Tab interface name and its isNativePage/isIncognito names are kept by R8; the
+//   return tab.isThemingAllowed() && (allowThemingOnTablets || !isTablet)
+//       && !(!allowThemingInNightMode && ColorUtils.inNightMode(tab.getContext()))
+//       && !tab.isNativePage() && !tab.isIncognito();
+// The Tab interface name and its isNativePage/isIncognito names are kept by R8; the
 // inNightMode helper is the only invoke-static (Context)Z in the method and the
 // getContext call is the only ()Context call on Tab. That shape is unique in
 // Brave 1.101.68 (checked against the official Bravearm64Universal.apk dex).
 //
-// Бос verdict on 1.0.50 (dynamic site-coloured bars): it worked where a site
-// gives a theme-color (APKMirror orange top and bottom) and stayed a black
-// strip where it does not. His call: no site adaptation for any site --
-// instead a Muse-style fade for all sites: gradient into black upward in
-// dark mode, into white upward in light mode, and no separating line
-// between the bottom edge and the search bar.
+// Why the bars went black: Chromium does not apply a site's theme-color at all in
+// night mode (allowThemingInNightMode is false for the tabbed activity), so the
+// status bar, top toolbar and bottom search/menu bar fall back to the default
+// dark surface colour -- which the AMOLED patch then remaps to pure black. In
+// light mode the same sites coloured both bars dynamically, per site, from
+// their theme-color. There is no Brave setting for this.
+//
+// History: dynamic bars shipped in BOS 1.0.50, were replaced by a Muse-style
+// fade in 1.0.51-1.0.58 (changed nothing on device, removed in 1.0.59, bars
+// without site colour), and Bos asked on 2026-12-26 to bring Dynamic Color
+// back: better than a constant black bar on top. This restores the exact
+// 1.0.50 mechanism and keeps the bottom strip sync Bos approved in 1.0.55.
 internal object ThemingAllowedFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf(TAB),
@@ -58,11 +67,12 @@ internal object TabbedActivityOnResumeFingerprint : Fingerprint(
 
 @Suppress("unused")
 val museStyleBarsPatch = bytecodePatch(
-    name = "Bars without site colour",
-    description = "Bars never take a site's colour: the status bar and the bottom " +
-        "search/menu bar keep Brave's own default colour on every site. " +
-        "No bottom strip: the search pill stays stock and only the strip " +
-        "below the bar takes the colour around the address pill, to the end of the screen. No setting in Brave.",
+    name = "Dynamic site-coloured bars",
+    description = "Status bar, top bar and bottom search/menu bar follow each site's " +
+        "theme colour, also in dark mode and with AMOLED black theme, instead of a " +
+        "constant black top bar. No bottom strip: the search pill stays stock and " +
+        "only the strip below the bar takes the colour around the address pill, to " +
+        "the end of the screen. No setting in Brave.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
@@ -70,33 +80,47 @@ val museStyleBarsPatch = bytecodePatch(
     extendWith("extensions/brave.mpe")
 
     execute {
-        // 1. Site theming off for every site: isThemingAllowed always false, so
-        //    status bar, top bar and bottom search/menu bar keep Brave's own
-        //    default colour (pure black with AMOLED) on APKMirror too.
-        val theming = ThemingAllowedFingerprint.method
-        theming.addInstructionsChecked(
-            0,
-            """
-                const/4 v0, 0x0
-                return v0
-            """,
+        // 1. Dynamic site colour, exactly as BOS 1.0.50: force the
+        //    inNightMode(tab.getContext()) result to false, so night mode no
+        //    longer disallows site theming. Everything else stays stock:
+        //    incognito and native pages still use the default colour, the
+        //    too-bright theme-colour guard still applies, and the icon tint /
+        //    status-bar icon contrast are still chosen by Chromium from the
+        //    site colour. AMOLED keeps remapping the dark interior surfaces
+        //    to black; it no longer decides the bars. No colour is hardcoded.
+        val method = ThemingAllowedFingerprint.method
+        val instructions = method.instructions.toList()
+        val nightCalls = instructions.withIndex().filter { (_, insn) ->
+            val ref = (insn as? ReferenceInstruction)?.reference
+            insn.opcode == Opcode.INVOKE_STATIC && ref is MethodReference && ref.returnType == "Z" &&
+                ref.parameterTypes.map(CharSequence::toString) == listOf(CONTEXT)
+        }
+        if (nightCalls.size != 1) {
+            throw PatchException(
+                "${method.definingClass}->${method.name}: expected one inNightMode(Context)Z call, " +
+                    "found ${nightCalls.size}",
+            )
+        }
+        val moveResultIndex = nightCalls.single().index + 1
+        val moveResult = instructions.getOrNull(moveResultIndex)
+            ?: throw PatchException("${method.name}: no instruction after the inNightMode call")
+        if (moveResult.opcode != Opcode.MOVE_RESULT) {
+            throw PatchException("${method.name}: expected move-result after inNightMode, got ${moveResult.opcode}")
+        }
+        val register = (moveResult as OneRegisterInstruction).registerA
+        if (register > 255) throw PatchException("${method.name}: result register v$register does not fit const/16")
+        // Insert before the instruction after move-result, moving its labels onto the
+        // inserted const so a branch to that instruction runs the forcing too.
+        method.addInstructionsAtControlFlowLabelChecked(
+            moveResultIndex + 1,
+            "const/16 v$register, 0x0",
         )
 
-        // 2. Bottom strip sync on every resume (idempotent in the
-        //    extension). The top fade overlay from BOS 1.0.51-1.0.58 was
-        //    removed in v3.4.19: it changed nothing on Bos's device.
-        //    Chromium paints the status-bar zone itself
-        //    (EdgeToEdgeBaseLayout.onDraw, theme colour) and pads the
-        //    content below it in two places; its own top edge-to-edge
-        //    is behind the EdgeToEdgeTopInset feature (default off in
-        //    Brave) and page opt-in, so a transparent status bar with
-        //    the page showing through is not achievable by this patch.
-        //    Bottom (Bos on 1.0.52): no dark strip under the search bar.
-        //    The strip was Android's navigation-bar contrast scrim
-        //    darkening the bar colour; the extension turns contrast
-        //    enforcement off, keeps the navigation colour synced to the
-        //    bottom toolbar colour and fills the gesture inset with that
-        //    same colour to the edge of the screen, divider transparent.
+        // 2. Bottom strip sync on every resume (idempotent in the extension),
+        //    unchanged from BOS 1.0.55/1.0.59: no dark strip under the search
+        //    bar, search pill stock, only the strip below the bar takes the
+        //    colour around the address pill to the end of the screen, divider
+        //    transparent. With dynamic bars that colour now follows the site.
         val onResume = TabbedActivityOnResumeFingerprint.method
         val returns = onResume.instructions.withIndex()
             .filter { it.value.opcode == Opcode.RETURN_VOID }

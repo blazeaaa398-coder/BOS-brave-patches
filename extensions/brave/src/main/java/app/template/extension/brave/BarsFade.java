@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Bottom bar strip for Brave ("Bars without site colour" patch).
+ * Bottom bar strip for Brave ("Dynamic site-coloured bars" patch).
  *
  * Top bar: deliberately untouched. A transparent status bar with a
  * Muse-style fade was tried in BOS 1.0.51-1.0.58 and changed
@@ -36,8 +36,8 @@ import java.util.WeakHashMap;
  * viewport-fit. Clearing one padding from an extension cannot make
  * the page draw under the clock and battery, so the fade overlay
  * and transparent-status-bar calls were removed instead of promised
- * again. The status bar keeps Brave's stock colour, without site
- * theming (see the patch).
+ * again. The bars instead follow each site's theme colour again
+ * (dynamic site colour restored in v3.4.20, see the patch).
  *
  * Bottom: no fade and no strip. The search/menu bar keeps its
  * colour; the navigation/gesture zone below it is painted exactly
