@@ -142,6 +142,26 @@ public final class BarsFade {
             if (Build.VERSION.SDK_INT >= 30) {
                 window.setDecorFitsSystemWindows(false);
             }
+            // Bos on 1.0.57: the top bar did not change at all on device,
+            // a black strip stayed over APKMirror and every other site.
+            // Root cause, checked in the official Brave 1.101.68 APK:
+            // targetSdk 37, so Android 15+ edge-to-edge is enforced and
+            // setStatusBarColor is ignored; the black strip is Chromium's
+            // own edge_to_edge_base_layout top padding (status-bar inset)
+            // painted with the theme colour, page padded below it. The
+            // transparent colour call above is a no-op there. Fix: clear
+            // that top padding so the page itself draws under the clock
+            // and battery. Chromium reapplies it when insets change
+            // (keyboard, rotation), so this runs on every sync.
+            int baseId = activity.getResources().getIdentifier(
+                    "edge_to_edge_base_layout", "id", activity.getPackageName());
+            if (baseId != 0) {
+                View base = root.findViewById(baseId);
+                if (base != null && base.getPaddingTop() != 0) {
+                    base.setPadding(base.getPaddingLeft(), 0,
+                            base.getPaddingRight(), base.getPaddingBottom());
+                }
+            }
             int vis = root.getSystemUiVisibility();
             vis |= View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;

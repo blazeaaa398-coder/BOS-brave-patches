@@ -349,3 +349,21 @@ device-tested.
 - Same 18 patches/defaults, transparent status bar + Muse fade from
   v3.4.16 kept. No new hosts, permissions, trackers or data collection.
   Not device-tested.
+
+## 2026-12-26 Top bar really transparent + bigger lion (v3.4.18)
+
+- Bos on 1.0.57: top bar did not change at all on device, black strip
+  stayed; icon looks good but smaller than the neighbouring dock icons.
+- Root cause checked in the official Brave 1.101.68 APK: targetSdk 37,
+  Android 15+ edge-to-edge enforced, setStatusBarColor ignored. The
+  black strip is Chromium's edge_to_edge_base_layout top padding
+  (status-bar inset) painted with the theme colour, page padded below
+  it; no status_bar_scrim resource exists. BarsFade now clears that
+  top padding on every sync (Chromium reapplies it on inset changes),
+  so the page draws under the clock/battery with the Muse fade over
+  it. Bottom unchanged.
+- Dark icon foregrounds regenerated with the lion scaled x1.22 about
+  the centre (supersampled from the xxxhdpi HQ artwork), gradient fill
+  re-matched by final canvas height, no near-white left, HQ edges kept.
+- Same 18 patches/defaults. No new hosts, permissions, trackers or
+  data collection. Not device-tested.
