@@ -58,6 +58,8 @@ internal object PlainTextShareFingerprint : Fingerprint(
 val stripTrackingParamsPatch = bytecodePatch(
     name = "Strip tracking parameters",
     description = "Removes tracking parameters from links you copy or share.",
+    // BOS fork: upstream flipped this to default-off in v4.0.0; BOS keeps it on.
+    default = true,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
 

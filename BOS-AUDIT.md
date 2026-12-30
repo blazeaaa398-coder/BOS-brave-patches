@@ -490,3 +490,37 @@ device-tested.
   diff: clean. View translation only in the extension plus
   description/docs/version strings; no new hosts, permissions,
   identifiers or data collection.
+
+## 2026-12-30 Upstream v4.0.0 + held v3.6 cherry-pick (v3.4.24)
+
+Bos confirmed all audited updates. Brave slice only, no full merge, no other
+apps, no Origin/Userscripts/DNS, no build-infra import: the fork stays on
+Morphe patcher 2.3.0 / plugin 2.1.0, so no newer Manager is required and the
+approved look (dark gradient launcher icon, stock bottom pill, Dynamic Color
+bars, AMOLED default-off) and targets 1.101.68/67/66/63 are untouched.
+
+- Disable telemetry: upstream v4.0.0 write-filter on PrefService.setBoolean
+  forces brave.p3a.enabled and brave.stats.reporting_enabled to false on
+  every Java write. Pure blocking, no new data flow. (Also shipped alone as
+  v3.4.23 earlier the same day; included here so this release is complete.)
+- New, all default-off: Choose long-press menu entries (choices in own
+  MODE_PRIVATE prefs, fail-open to stock menu), External download manager
+  (Brave only here; hands URL + Referer + file name to the app picked in the
+  chooser, no cookies; the mozilla.org strings are a local intent-resolution
+  probe to exclude browsers, never fetched), Scroll with volume keys (Brave
+  activity only, GeckoView/Firefox branch removed; local key translation,
+  scan code zeroed).
+- Held v3.6 set, all default-off: Fullscreen mode, Allow incognito
+  screenshots, Custom new tab wallpaper, Four-column new tab tiles, Auto-hide
+  toolbar with accessibility services (upstream default true flipped to
+  false). Keep toolbar visible moved onto the shared browser-controls hook
+  Fullscreen uses (same mapping, still default-off) to avoid double-mapping
+  the constraints getter.
+- Defaults on: Disable ads, Disable telemetry, Hide promotional prompts,
+  Stop promo notifications, Strip tracking parameters (explicit; upstream
+  flipped it off), Dark launcher icon, Dynamic site-coloured bars. AMOLED
+  and the eight new patches default off. 26 named patches.
+- Tracker/data verdict for this diff: clean. No new hosts fetched, no
+  permissions (extension manifests are empty stubs), no identifiers, no
+  network code in the new extensions; storage is own MODE_PRIVATE prefs.
+  Not device-tested.
