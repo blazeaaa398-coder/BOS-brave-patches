@@ -25,14 +25,17 @@ import java.io.File
 /** Larger images are refused: Brave decodes the wallpaper into memory on every cold start. */
 internal const val MAX_WALLPAPER_BYTES = 20L * 1024 * 1024
 
+// Optional on purpose: a saved selection can tick this patch without a chosen
+// image (BOS 1.0.82 device failure). Blank must stay valid and both patches
+// below no-op, so recommended/saved patching can never fail on an empty value.
 private val wallpaperFileOption = filePathOption(
     key = "wallpaperFile",
     default = "",
     title = "Wallpaper image",
-    description = "PNG, JPG or WebP image to show behind the new tab page.",
-    required = true,
+    description = "PNG, JPG or WebP image to show behind the new tab page. Leave empty for no change.",
+    required = false,
     allowedExtensions = listOf("png", "jpg", "jpeg", "webp"),
-) { !it.isNullOrBlank() }
+) { true }
 
 /** PNG, JPEG or WebP, by content: Android's decoder ignores the file name. */
 private fun ByteArray.isSupportedImage(): Boolean {
@@ -65,6 +68,7 @@ private val newTabWallpaperAssetPatch = resourcePatch(
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
 
     execute {
+        if (wallpaperFileOption.value.isNullOrBlank()) return@execute
         val bytes = readWallpaperImage(wallpaperFileOption.value)
         val path = "assets/$NTP_WALLPAPER_ASSET"
         if (listApkEntries("assets/").any { it == path }) throw PatchException("$path already exists in the APK")
@@ -87,7 +91,7 @@ private val newTabWallpaperAssetPatch = resourcePatch(
 @Suppress("unused")
 val customNewTabWallpaperPatch = bytecodePatch(
     name = "Custom new tab wallpaper",
-    description = "Shows an image you choose as the new tab page background. Choose an image first and keep Brave's \"Show Background Images\" setting on.",
+    description = "Shows an image you choose as the new tab page background. Set the Wallpaper image option to a PNG, JPG or WebP file and keep Brave's \"Show Background Images\" setting on. With no image chosen this patch changes nothing.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_BRAVE_EXPERIMENTAL)
@@ -97,6 +101,8 @@ val customNewTabWallpaperPatch = bytecodePatch(
     wallpaperFileOption()
 
     execute {
+        // No image chosen: leave Brave's NTP exactly as stock.
+        if (wallpaperFileOption.value.isNullOrBlank()) return@execute
         val catalog = NtpCatalogImageFingerprint.method
         val catalogClass = NtpCatalogImageFingerprint.originalClassDef.type
         fun MethodReference.isCatalogGetter() =

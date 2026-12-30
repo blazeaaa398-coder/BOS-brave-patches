@@ -524,3 +524,18 @@ bars, AMOLED default-off) and targets 1.101.68/67/66/63 are untouched.
   permissions (extension manifests are empty stubs), no identifiers, no
   network code in the new extensions; storage is own MODE_PRIVATE prefs.
   Not device-tested.
+
+## v3.4.25 (2026-12-30) — Custom new tab wallpaper empty-safe
+
+Device failure on BOS 1.0.82 (Brave 1.101.68, Manager 2.13.0, Patcher
+2.9.2): 23 patches ran, Custom new tab wallpaper failed with option value
+"" failing validation for wallpaperFile. Shipped patches-list proves the
+patch was default-off (7 of 26 Brave patches default-on), so the selection
+was saved/manual, not Enable recommended. Root cause: the option was
+required=true with default "" and a non-blank validator, so ticking the
+patch without choosing an image always failed the whole patch run.
+Fix: option required=false, blank valid, asset step and bytecode patch
+both no-op on blank; with a chosen PNG/JPG/WebP the patch behaves exactly
+as v3.4.24. Patch stays opt-in default-off, all 8 new patches kept.
+Diff audit: no network, hosts, permissions, identifiers or trackers;
+defaults and approved look untouched. Not device-tested.
